@@ -1,4 +1,4 @@
-# Copyright (c) Alibaba Cloud.
+﻿# Copyright (c) Alibaba Cloud.
 #
 # This source code is licensed under the license found in the
 # LICENSE file in the root directory of this source tree.
@@ -6,6 +6,7 @@
 """A simple command-line interactive chat demo."""
 
 import argparse
+import ast
 import os
 import platform
 import shutil
@@ -61,6 +62,8 @@ def _load_model_tokenizer(args):
     config = GenerationConfig.from_pretrained(
         args.checkpoint_path, trust_remote_code=True, resume_download=True,
     )
+
+    model.generation_config = config
 
     return model, tokenizer, config
 
@@ -175,7 +178,7 @@ def main():
                             continue
                         conf_key, conf_value_str = key_value_pairs_str[:eq_idx], key_value_pairs_str[eq_idx + 1:]
                         try:
-                            conf_value = eval(conf_value_str)
+                            conf_value = ast.literal_eval(conf_value_str)
                         except Exception as e:
                             print(e)
                             continue
@@ -195,7 +198,7 @@ def main():
         # Run chat.
         set_seed(seed)
         try:
-            for response in model.chat_stream(tokenizer, query, history=history, generation_config=config):
+            for response in model.chat_stream(tokenizer, query, history=history, generation_config=model.generation_config):
                 _clear_screen()
                 print(f"\nUser: {query}")
                 print(f"\nQwen-Chat: {response}")
