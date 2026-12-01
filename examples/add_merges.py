@@ -136,7 +136,9 @@ def load_expand_vocab(path: Path) -> "dict[str, int]":
         for line in fin:
             if not line.strip():
                 continue
-            word, freq = line.strip().split("\t")
+            word, freq = line.rstrip().split("\t")
+            if not word:
+                raise ValueError("Expected a token before the tab")
             word = unicodedata.normalize("NFC", word)
             parts = re.findall(PAT_STR, word)
             if len(parts) > 1:
